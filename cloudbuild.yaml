@@ -1,0 +1,31 @@
+steps:
+# Build image
+- name: 'gcr.io/cloud-builders/docker'
+  args:
+    - 'build'
+    - '-t'
+    - '${_REGION}-docker.pkg.dev/${_PROJECT}/sample-repo/sample_cloud_run_job:$BUILD_ID'
+    - '.'
+
+# Register to Artifact Registry
+- name: 'gcr.io/cloud-builders/docker'
+  args:
+    - 'push'
+    - '${_REGION}-docker.pkg.dev/${_PROJECT}/sample-repo/sample_cloud_run_job:$BUILD_ID'
+
+# Deploy as a Cloud Run Job
+- name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+  entrypoint: gcloud
+  args:
+    - 'run'
+    - 'jobs'
+    - 'deploy'
+    - 'cloud-run-job-sample'
+    - '--image'
+    - '${_REGION}-docker.pkg.dev/${_PROJECT}/sample-repo/sample_cloud_run_job:$BUILD_ID'
+    - '--region'
+    - '${_REGION}'
+
+substitutions:
+  _PROJECT: ''
+  _REGION: ''
